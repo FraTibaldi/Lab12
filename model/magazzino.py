@@ -10,7 +10,7 @@ class Magazzino:
     attivo : int
 
     def __str__(self):
-        return f"nome: {self.nome} - città: {self.citta}"
+        return f"[{self.id}] {self.nome} ({self.citta})"
 
     def __hash__(self):
         return hash(self.id)

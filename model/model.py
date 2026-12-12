@@ -1,3 +1,5 @@
+import copy
+
 import networkx as nx
 from database.dao import DAO
 
@@ -66,4 +68,50 @@ class Model:
         return minori, maggiori
 
     """Implementare la parte di ricerca del cammino minimo"""
-    # TODO
+    def get_cammino_minimo_nx(self, soglia):
+        H = nx.Graph() # grafo con solo gli archi con peso > soglia
+        for u, v, d in self.G.edges(data=True):
+            if d["weight"] > soglia:
+                H.add_edge(u, v, weight=d["weight"])
+
+        peso_migliore = float('inf')
+        cammino_migliore = []
+        for s in list(H.nodes()): # ricerco i cammini per ogni nodo di H e verso ogni altro nodo di H
+            pesi, cammini = nx.single_source_dijkstra(H, s)
+            for t, cammino in cammini.items():
+                peso = pesi[t]
+                # il metodo di nx trova i cammini minimi senza contare quanti archi ha
+                if len(cammino) == 2:
+                    w = H[s][t]["weight"]
+                    H.remove_edge(s, t)
+                    try:
+                        peso, cammino = nx.single_source_dijkstra(H, s, target=t)
+                    except nx.NetworkXNoPath: # se non esiste il cammino reimposta il cammino come lista vuota
+                        cammino = []
+                    H.add_edge(s, t, weight=w)
+                if len(cammino) > 2 and peso < peso_migliore:
+                    peso_migliore = peso
+                    cammino_migliore = cammino
+        return cammino_migliore, peso_migliore
+
+    def get_cammino_minimo_ricorsione(self, soglia):
+        self._migliore = []
+        self._peso_minimo = float('inf')
+        for n in self.G.nodes():
+            self._ricorsione([n], 0, soglia)
+        return self._migliore, self._peso_minimo
+
+    def _ricorsione(self, parziale, peso, soglia):
+        if len(parziale) > 2 and peso < self._peso_minimo:
+            self._migliore = copy.deepcopy(parziale)
+            self._peso_minimo = peso
+
+        ultimo = parziale[-1]
+        for vicino in self.G.neighbors(ultimo):
+            w = self.G[ultimo][vicino]["weight"]
+            if vicino not in parziale and w > soglia:
+                parziale.append(vicino)
+                self._ricorsione(parziale, peso + w, soglia)
+                parziale.pop()
+
+

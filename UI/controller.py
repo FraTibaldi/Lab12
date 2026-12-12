@@ -60,4 +60,29 @@ class Controller:
 
     """Implementare la parte di ricerca del cammino minimo"""
     # TODO
+    def handle_cammino_minimo(self, e):
+        # prima prendo dalla ricorsione poi dal metodo tramite nx e li confronto
+        try:
+            soglia = float(self._view.txt_soglia.value)
+        except ValueError:
+            self._view.show_alert("Inserisci un numero valido per la soglia.")
+            return
+        path_rec, peso_rec = self._model.get_cammino_minimo_ricorsione(soglia)
+        path_nx, peso_nx = self._model.get_cammino_minimo_nx(soglia)
+        # check per capire se i metodi restituiscono lo stesso risolutato
+        if peso_nx == peso_rec:
+            print("I pesi dei cammini minimi trovati con i due metodi diversi coincidono")
+        self._view.lista_visualizzazione_3.controls.clear()
+        if not path_rec:
+            self._view.lista_visualizzazione_3.controls.append(ft.Text("nessuno cammino valido"))
+        else:
+            self._view.lista_visualizzazione_3.controls.append(ft.Text("cammino minimo:"))
+            for i in range(len(path_rec) - 1):
+                a = path_rec[i]
+                b = path_rec[i + 1]
+                w = self._model.G[a][b]["weight"]
+                self._view.lista_visualizzazione_3.controls.append(ft.Text(
+                    f"{a} --> {b} [peso: {w}]"
+                ))
+
 
