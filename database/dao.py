@@ -19,7 +19,8 @@ class DAO:
         for row in cursor:
             m = Magazzino(**row)
             result.append(m)
-
+        cursor.close()
+        connection.close()
         return result
 
     # prende le rotte dalla tabella rotta e le aggiunge alla lista solo se rotta.anno < year
@@ -40,4 +41,6 @@ class DAO:
             if anno <= year:
                 rotta = Rotta(id_rotta, magazzino1, magazzino2, distanza, tipo_strada, anno)
                 result.append(rotta)
+        cursor.close()
+        connection.close()
         return result
